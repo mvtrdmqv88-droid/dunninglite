@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DunningLite
 
-## Getting Started
+Lightweight dunning automation for small subscription businesses. Monitor Stripe, retry failed payments on a smart schedule, and send friendly emails — all in 5 minutes of setup.
 
-First, run the development server:
+**Recover 30–70% of failed payments automatically.**
+
+---
+
+## Features
+
+- Stripe Webhook integration (`invoice.payment_failed`, `customer.subscription.updated`)
+- Smart retry schedule: +1 day, +3 days, +7 days (Pro: customisable)
+- 3 friendly email templates via Resend
+- Recovery dashboard with status tracking and revenue stats
+- Owner email notifications on recovery
+- PayPal Checkout for Pro upgrade ($29/month)
+
+## Quick Start
+
+### 1. Clone & install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/fixitdev/dunninglite.git
+cd dunninglite
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.local.example` to `.env.local` and fill in:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+STRIPE_SECRET_KEY=sk_live_...
+RESEND_API_KEY=re_...
+NEXT_PUBLIC_APP_URL=https://your-domain.com
+CRON_SECRET=your_random_secret
+```
 
-## Learn More
+### 3. Run database migrations
 
-To learn more about Next.js, take a look at the following resources:
+In your Supabase project, run the SQL in `supabase/migrations/001_initial_schema.sql`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. Configure Stripe Webhook
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Stripe Dashboard → Developers → Webhooks → Add endpoint
+2. URL: `https://your-domain.com/api/webhooks/stripe`
+3. Events: `invoice.payment_failed`, `customer.subscription.updated`
+4. Copy the Signing secret → paste in DunningLite Settings
 
-## Deploy on Vercel
+### 5. Deploy to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+vercel deploy
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Vercel Cron (`vercel.json`) will run the retry job every hour automatically.
+
+## Plan Limits
+
+| Feature | Free | Pro ($29/mo) |
+|---|---|---|
+| Stripe accounts | 1 | Unlimited |
+| Failed payments / month | 10 | Unlimited |
+| Email templates | Fixed | Custom branded |
+| Retry intervals | Fixed (1/3/7 days) | Customisable |
+| Slack notifications | — | Included |
+| Weekly digest | — | Included |
+
+## Tech Stack
+
+- Next.js 14 (App Router) + Tailwind CSS
+- Supabase (PostgreSQL + Auth)
+- Stripe SDK (webhook verification)
+- Resend (transactional emails)
+- Vercel Cron (hourly retry job)
+- PayPal Checkout JS SDK
+
+## Support & Feedback
+
+- **Bug Report**: [Open a bug report](https://github.com/fixitdev/dunninglite/issues/new?template=bug_report.md&labels=bug)
+- **Feature Request**: [Request a feature](https://github.com/fixitdev/dunninglite/issues/new?template=feature_request.md&labels=enhancement)
+- **General issues**: [Browse all issues](https://github.com/fixitdev/dunninglite/issues)
+
+---
+
+Made with ❤️ by [FixItDev](https://fixitdev.com)
